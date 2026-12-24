@@ -1,3 +1,5 @@
+> Unofficial build of CameraOverhaul for Minecraft 26.4 for the Agartha pack. CameraOverhaul is made by Mirsario; the original is at https://github.com/Mirsario/Minecraft-CameraOverhaul. Please do not report problems with this build there.
+
 ![Img](https://i.imgur.com/H3UrLFP.png)
 
 ## ❗ What's this?!
