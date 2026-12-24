@@ -26,9 +26,9 @@ config = "${mod_id}.mixins.json"
 [[dependencies.${mod_id}]]
 modId = "minecraft"
 versionRange = "${mc_version_range}"
-mandatory = true
+type = "required"
 
 [[dependencies.${mod_id}]]
 modId = "cloth_config"
 versionRange = "${mods_clothconfig_range}"
-mandatory = true
+type = "required"

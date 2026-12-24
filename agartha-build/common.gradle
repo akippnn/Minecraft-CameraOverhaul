@@ -1,0 +1,64 @@
+// Shared by both loaders: sources, resources, the bundled TOML reader and the licence.
+group = 'mirsario'
+version = project.mod_version
+
+def upstream = rootProject.projectDir.parentFile
+
+repositories {
+	maven { url = 'https://maven.shedaniel.me/' }
+	maven { url = 'https://maven.terraformersmc.com/releases/' }
+	maven { name = 'NeoForged'; url = 'https://maven.neoforged.net/releases' }
+}
+
+configurations { shade { canBeConsumed = false; canBeResolved = true; transitive = false } }
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "io.hotmoka:toml4j:${project.toml4j_version}"
+	shade "io.hotmoka:toml4j:${project.toml4j_version}"
+}
+
+sourceSets.main {
+	java.srcDir new File(upstream, 'src/main/java')
+	resources.srcDir new File(upstream, 'src/main/resources')
+}
+tasks.withType(JavaCompile).configureEach { options.release = 25; options.encoding = 'UTF-8' }
+
+shadowJar {
+	archiveClassifier = ''
+	configurations = [project.configurations.shade]
+	relocate 'com.moandjiezana.toml', 'mirsario.cameraoverhaul.shadow.com.moandjiezana.toml'
+	from(new File(upstream, 'LICENSE.md'))
+}
+jar { archiveClassifier = 'plain' }
+assemble.dependsOn shadowJar
+
+def modDescription = '''CameraOverhaul is a highly configurable clientside Minecraft mod that attempts to improve overall satisfaction of the game through the introduction of various camera rotations, emphasizing on the player's movement and improving visual feedback.
+Strafing and turning around will tilt the camera sideways. Jumping, falling, and moving forward or backwards will affect the camera's pitch.
+Nearby explosions will shake the screen, and ceasing movement for enough time will cause the camera to gently sway around while waiting for your input.
+
+Configurable through GUIs as well as the '.minecraft/config/cameraoverhaul.toml' file.'''
+def contributors = ['archiso86', 'altrisi', 'sam-mccarthy', 'IMS212', 'TheMrEngMan', 'EyKettle', 'Lucanoria', 'mpustovoi', 'TheLegendofSaram', 'stabery', 'czfortythree', 'Xinyang-Gao']
+
+ext.expandProps = [
+	mod_id: 'cameraoverhaul',
+	mod_name: 'CameraOverhaul',
+	mod_version: project.mod_version,
+	mod_description: modDescription,
+	mod_description_esc: modDescription.replace('\n', '\\n'),
+	mod_authors: 'Mirsario',
+	mod_authors_jarray: '"Mirsario"',
+	mod_contributors_jarray: contributors.collect { '"' + it + '"' }.join(', '),
+	mod_contributors_list: contributors.collect { '- ' + it }.join('\n'),
+	mod_forgeupdatecheckurl: 'https://github.com/Mirsario/Minecraft-CameraOverhaul/blob/dev/meta/ForgeUpdateCheck.json?raw=true',
+	contact_homepage: 'https://modrinth.com/mod/cameraoverhaul',
+	contact_sources: 'https://github.com/Mirsario/Minecraft-CameraOverhaul',
+	contact_issues: 'https://github.com/Mirsario/Minecraft-CameraOverhaul/issues',
+	contact_email: 'me@mirsar.io',
+	contact_modrinth: 'https://modrinth.com/mod/cameraoverhaul',
+	contact_curseforge: 'https://curseforge.com/minecraft/mc-mods/cameraoverhaul',
+	contact_discord: 'https://discord.gg/RNGq9N8',
+	contact_patreon: 'https://patreon.com/Mirsario',
+	contact_youtube: 'https://youtube.com/@Mirsario',
+	neoforge_icon_field: 'iconFile',
+]

@@ -1,0 +1,41 @@
+// Minecraft 26 ships readable names, so this compiles against the plain game that Loom already
+// downloads, plus NeoForge's own API jars.
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+	id 'com.gradleup.shadow' version '9.4.1'
+}
+apply from: '../common.gradle'
+base { archivesName = 'cameraoverhaul-neoforge' }
+
+dependencies {
+	compileOnly("net.neoforged:neoforge:${project.neoforge_version}:universal") { transitive = false }
+	compileOnly("net.neoforged.fancymodloader:loader:${project.fml_version}") { transitive = false }
+	compileOnly("net.neoforged:bus:${project.bus_version}") { transitive = false }
+	compileOnly("net.neoforged:mergetool:2.0.7:api") { transitive = false }
+	compileOnly("org.apache.maven:maven-artifact:3.9.9") { transitive = false }
+	compileOnly("net.fabricmc:fabric-loader:${project.loader_version}") { transitive = false }
+	compileOnly("me.shedaniel.cloth:cloth-config-neoforge:${project.cloth_config_version}") { transitive = false }
+}
+
+// Upstream keeps the loader-specific files commented out for the other loaders. The NeoForge
+// versions of Configuration and NeoForgeInitializer live in this folder and replace them.
+def upstreamSrc = new File(rootProject.projectDir.parentFile, 'src/main/java').absolutePath
+sourceSets.main.java {
+	srcDir 'src/main/java'
+	exclude { e ->
+		e.file.absolutePath.startsWith(upstreamSrc) && e.name in [
+			'FabricClientModInitializer.java', 'ForgeInitializer.java', 'ModMenuConfigIntegration.java',
+			'Configuration.java', 'NeoForgeInitializer.java']
+	}
+}
+
+processResources {
+	def props = expandProps + [
+		mc_version_range: '[26.4,26.5)',
+		mods_clothconfig_range: '[26.3.158,)',
+	]
+	inputs.properties props
+	filesMatching('META-INF/neoforge.mods.toml') { expand props }
+	filesMatching('pack.mcmeta') { expand props }
+	exclude 'fabric.mod.json', 'META-INF/mods.toml', 'icon.ase'
+}
